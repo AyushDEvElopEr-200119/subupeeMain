@@ -1,0 +1,59 @@
+/* First-load preloader, about 6.2s in all (PRELOAD_S in components/preload.ts must match).
+   0.0s grid, glow and dotted S arrive · 0.35s live dots swarm in · 2.0, 2.95, 3.85s gusts stream through
+   0.4–4.6s counter and bar fill · 0.9–3.9s words cycle · 4.0s wordmark builds · 5.3s black curtain lifts · 5.45s blue curtain follows */
+
+@property --pl-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+.preloader { position: fixed; inset: 0; z-index: 100; pointer-events: none; animation: pl-gone 0s linear 6.2s forwards; }
+.pl-curtain { position: absolute; inset: 0; will-change: transform; }
+.pl-blue { background: var(--accent); animation: pl-lift 0.95s cubic-bezier(0.76, 0, 0.24, 1) 5.45s forwards; }
+.pl-main { display: grid; place-items: center; overflow: hidden; background: var(--void); color: #fff; animation: pl-lift 0.95s cubic-bezier(0.76, 0, 0.24, 1) 5.3s forwards; }
+
+/* Dotted grid opening out from the centre, with a slow drift. */
+.pl-grid { position: absolute; inset: -40px; background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.4px); background-size: 22px 22px; -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0, transparent 55%); mask-image: radial-gradient(circle at 50% 50%, #000 0, transparent 55%); -webkit-mask-size: 0% 0%; mask-size: 0% 0%; -webkit-mask-position: center; mask-position: center; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; animation: pl-grid-open 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards, pl-drift 8s linear infinite; }
+.pl-glow { position: absolute; width: 70vmin; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgb(0 34 255 / 0.45), transparent 65%); filter: blur(20px); opacity: 0; animation: pl-fade 1.4s ease-out 0.2s forwards, pl-breathe 2.4s ease-in-out 1.6s infinite; }
+
+.pl-center { position: relative; display: grid; justify-items: center; gap: 18px; animation: pl-out 0.7s cubic-bezier(0.76, 0, 0.24, 1) 5.15s forwards; }
+
+/* Dotted S: live canvas dots (PreloaderMark), with a CSS-only dotted version until they take over. */
+.pl-mark { position: relative; width: min(46vmin, 380px); aspect-ratio: 1; }
+.pl-dots { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--accent-soft); }
+.pl-static { position: absolute; inset: 0; background-image: radial-gradient(circle, var(--accent-soft) 1.9px, transparent 2.3px); background-size: 6px 6px; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%273 2.5 33 35%27%3E%3Cpath d=%27M36 7H15a7.5 7.5 0 0 0 0 15h10a5.5 5.5 0 0 1 0 11H4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%279%27/%3E%3C/svg%3E") center / 94% no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%273 2.5 33 35%27%3E%3Cpath d=%27M36 7H15a7.5 7.5 0 0 0 0 15h10a5.5 5.5 0 0 1 0 11H4%27 fill=%27none%27 stroke=%27%23000%27 stroke-width=%279%27/%3E%3C/svg%3E") center / 94% no-repeat; opacity: 0; animation: pl-static-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards; transition: filter 0.5s ease-out; }
+.pl-mark:has(.pl-dots[data-ready]) .pl-static { filter: opacity(0); }
+@keyframes pl-static-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+
+/* Words rise through a mask one after another, then the wordmark builds in their place. */
+.pl-stage { position: relative; display: grid; place-items: center; height: 72px; min-width: 320px; }
+/* Each clipping window is exactly one line tall, so a word moved 110% down is fully hidden. */
+.pl-words, .pl-name { position: absolute; left: 0; right: 0; top: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; transform: translateY(-50%); }
+.pl-words { height: 1.25em; font-size: clamp(26px, 3vw, 36px); }
+.pl-name { height: 1.05em; font-size: clamp(44px, 6vw, 72px); }
+.pl-words span { position: absolute; inset: 0; text-align: center; line-height: 1.25; font-weight: 600; letter-spacing: -0.04em; color: rgb(255 255 255 / 0.9); transform: translateY(110%); animation: pl-word 0.75s cubic-bezier(0.65, 0, 0.35, 1) calc(0.9s + var(--i) * 0.75s) both; }
+.pl-name span { display: inline-block; font-weight: 800; letter-spacing: -0.05em; line-height: 1.05; transform: translateY(110%); animation: pl-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) calc(4s + var(--i) * 0.06s) forwards; }
+
+/* Footer row: name, progress bar, counter. */
+.pl-foot { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: end; gap: 24px; padding: clamp(20px, 3vw, 36px); font-size: 13px; font-weight: 600; letter-spacing: 0; color: rgb(255 255 255 / 0.5); opacity: 0; animation: pl-fade 0.8s ease-out 0.4s forwards; }
+.pl-bar { position: relative; align-self: center; height: 1px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+.pl-bar span { position: absolute; inset: 0; background: var(--accent-soft); transform: scaleX(0); transform-origin: 0 50%; animation: pl-fill 4.2s cubic-bezier(0.65, 0, 0.25, 1) 0.4s forwards; }
+.pl-count { justify-self: end; font-size: clamp(40px, 6vw, 88px); font-weight: 700; letter-spacing: -0.06em; line-height: 0.8; color: #fff; font-variant-numeric: tabular-nums; animation: pl-count 4.2s cubic-bezier(0.65, 0, 0.25, 1) 0.4s forwards; counter-reset: pl var(--pl-n); }
+.pl-count::before { content: counter(pl, decimal-leading-zero); }
+.pl-count::after { content: "%"; margin-left: 4px; font-size: 0.32em; letter-spacing: 0; color: rgb(255 255 255 / 0.5); vertical-align: top; }
+
+@keyframes pl-gone { to { visibility: hidden; } }
+@keyframes pl-lift { to { transform: translateY(-100%); } }
+@keyframes pl-fade { to { opacity: 1; } }
+@keyframes pl-out { to { opacity: 0; transform: translateY(-40px) scale(0.96); } }
+@keyframes pl-grid-open { to { -webkit-mask-size: 260% 260%; mask-size: 260% 260%; } }
+@keyframes pl-drift { to { background-position: 22px 22px; } }
+@keyframes pl-breathe { 50% { transform: scale(1.12); opacity: 0.75; } }
+@keyframes pl-fill { to { transform: scaleX(1); } }
+@keyframes pl-count { to { --pl-n: 100; } }
+@keyframes pl-word { 0% { transform: translateY(110%); } 25%, 75% { transform: translateY(0); } 100% { transform: translateY(-110%); } }
+@keyframes pl-rise { to { transform: translateY(0); } }
+
+@media (max-width: 640px) {
+  .pl-foot { grid-template-columns: 1fr auto; }
+  .pl-bar { grid-column: 1 / -1; grid-row: 1; }
+  .pl-stage { min-width: 0; width: 90vw; }
+}
+@media (prefers-reduced-motion: reduce) { .preloader { display: none; } }
