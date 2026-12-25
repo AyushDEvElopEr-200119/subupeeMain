@@ -25,6 +25,7 @@ export default function BookingPanel({ known }: { known?: { name: string; email:
   const [time, setTime] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
+  const [linkSent, setLinkSent] = useState(false);
   const [error, setError] = useState("");
   const [fields, setFields] = useState<FieldErrors>({});
 
@@ -42,18 +43,18 @@ export default function BookingPanel({ known }: { known?: { name: string; email:
     const slot = `${label(days[day])}, ${time}`;
     setBusy(true); setError(""); setFields({});
     const res = await sendLead({
-      leadType: "booking", slot, timezone, website: String(d.get("website") ?? ""),
+      leadType: "booking", slot, timezone, trap: String(d.get("trap") ?? ""),
       name: known?.name ?? String(d.get("name")), email: known?.email ?? String(d.get("email")),
     });
     setBusy(false);
-    if (res.ok) { setDone(slot); toast("Call request sent."); } else { setError(res.error); setFields(res.fields ?? {}); }
+    if (res.ok) { setDone(slot); setLinkSent(Boolean(res.meeting)); toast(res.meeting ? "Call booked." : "Call request sent."); } else { setError(res.error); setFields(res.fields ?? {}); }
   }
 
   if (done) {
     return (
       <div className="booking-done" role="status">
-        <b>Call requested for {done}</b>
-        <p className="dim">{timezone} time. We will confirm by email, or suggest the nearest free slot.</p>
+        <b>{linkSent ? "Call booked for" : "Call requested for"} {done}</b>
+        <p className="dim">{timezone} time. {linkSent ? "Your Google Meet link is in your inbox. Check Spam if you do not see it." : "We will confirm by email, or suggest the nearest free slot."}</p>
       </div>
     );
   }
@@ -81,8 +82,8 @@ export default function BookingPanel({ known }: { known?: { name: string; email:
         </div>
       )}
       <Honeypot />
-      <SubmitButton busy={busy}>Request this time</SubmitButton>
-      <p className="form-note dim" role="status">{error ? <span className="field-error">{error}</span> : "A 15-minute video call. We confirm the time by email."}</p>
+      <SubmitButton busy={busy}>Book this time</SubmitButton>
+      <p className="form-note dim" role="status">{error ? <span className="field-error">{error}</span> : "A 15-minute video call. The details arrive by email."}</p>
     </form>
   );
 }

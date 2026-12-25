@@ -24,7 +24,8 @@ export function scrollToId(id: string) {
   if (unhandled) document.getElementById(id)?.scrollIntoView();
 }
 
-export type LeadResult = { ok: true } | { ok: false; error: string; fields?: Record<string, string[] | undefined> };
+/** `meeting`: a Google Meet link was emailed to the visitor. */
+export type LeadResult = { ok: true; meeting?: boolean } | { ok: false; error: string; fields?: Record<string, string[] | undefined> };
 export async function sendLead(lead: LeadInput): Promise<LeadResult> {
   try {
     const res = await fetch("/api/leads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(lead) });

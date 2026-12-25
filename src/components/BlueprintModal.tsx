@@ -25,7 +25,7 @@ export default function BlueprintModal() {
     const d = new FormData(e.currentTarget);
     const get = (k: string) => String(d.get(k) ?? "");
     setBusy(true); setError(""); setFields({});
-    const res = await sendLead({ leadType: "blueprint_download", name: get("name"), email: get("email"), company: get("company"), website: get("website") });
+    const res = await sendLead({ leadType: "blueprint_download", name: get("name"), email: get("email"), company: get("company"), trap: get("trap") });
     setBusy(false);
     // Only a mistake in the form holds the file back. If our side fails, the visitor still gets what they asked for.
     if (!res.ok && res.fields) { setError(res.error); setFields(res.fields); return; }

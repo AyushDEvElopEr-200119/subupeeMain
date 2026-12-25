@@ -19,13 +19,13 @@ npm run generate:nda         # rebuild the mutual NDA in public/
 | `src/data/previews.ts` | Sample figures inside the interactive previews |
 | `src/components/sections/` | One file per home page section |
 | `src/app/api/leads/route.ts` | Receives every form: validation, honeypot, rate limit |
-| `src/lib/deliverLead.ts` | Sends leads by email (Resend) and/or to a webhook |
+| `src/lib/deliverLead.ts` | Emails each lead to the studio, thanks the visitor, optional webhook |
 | `scripts/` | Writes the blueprint and NDA PDFs. Stops with an error if any text would overflow |
 | `src/app/subupee-capability-summary.pdf/` | The PDF, generated from `siteData.ts` at build time |
 
 ## Before launch
 
-1. Set `RESEND_API_KEY` + `LEADS_FROM_EMAIL`, or `LEADS_WEBHOOK_URL`. Without one, production answers forms with an error. In development, leads are printed to the terminal.
+1. Set `GMAIL_APP_PASSWORD` for subupee@gmail.com. Every form then emails the details there and a thank-you to the visitor (designs in `src/lib/greeting.ts` and `src/lib/leadEmail.ts`). Set up `scripts/google-meet.gs` and `GOOGLE_MEET_SCRIPT_URL` + `GOOGLE_MEET_SCRIPT_SECRET` to give every booking its own Google Meet link, sent in a second email (`src/lib/meetingEmail.ts`). Without it, or `LEADS_WEBHOOK_URL`, production answers forms with an error. In development, leads are printed to the terminal.
 2. Set `NEXT_PUBLIC_CALENDLY_URL`. Until then visitors propose a time, which arrives as a lead.
 3. In `siteData.ts`, add team names and profile links, demo URLs and case study screenshots.
 4. Set `NEXT_PUBLIC_WHATSAPP_NUMBER`. The floating button stays hidden without it.

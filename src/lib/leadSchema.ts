@@ -10,8 +10,8 @@ const contact = {
   company: optional(200),
   phone: z.string().trim().max(40).regex(/^[+()\d\s.-]*$/, "Use digits, spaces and + only.").default(""),
   notes: optional(4000),
-  /** Hidden from people; bots fill it in. */
-  website: z.string().max(500).default(""),
+  /** Hidden tick box that bots tick. Not a text box: browsers autofill those for real people. */
+  trap: z.string().max(500).default(""),
 };
 
 export const leadSchema = z.discriminatedUnion("leadType", [

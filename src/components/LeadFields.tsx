@@ -18,7 +18,7 @@ export function Field({ label, name, error, hint, ...input }: { label: string; n
 
 /** Hidden from people and assistive tech; bots tend to fill it in. */
 export const Honeypot = () => (
-  <div className="trap" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
+  <div className="trap" aria-hidden="true"><label><input type="checkbox" name="trap" tabIndex={-1} />Leave this unticked</label></div>
 );
 
 export function SubmitButton({ busy, children }: { busy: boolean; children: string }) {

@@ -28,7 +28,7 @@ export const profiles = config.profiles.filter((p) => p.url);
 
 /** Legal entity, shown in the footer and structured data. */
 export const company = {
-  area: "Electronic City", city: "Bengaluru", region: "Karnataka", country: "India", countryCode: "IN",
+  area: "Panathur, Kadubeesanahalli", city: "Bengaluru", region: "Karnataka", country: "India", countryCode: "IN",
   /** TODO: GSTIN or registration number. Empty: the footer says it is available on request. */
   registration: { label: "GSTIN / Registration ID", value: "" },
 };

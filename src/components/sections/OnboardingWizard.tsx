@@ -66,7 +66,7 @@ export default function OnboardingWizard() {
     setBusy(true); setError(""); setFields({});
     const res = await sendLead({
       leadType: "project", currency, path: d.path as PathId, modules: d.modules, template: d.template || undefined, reference: d.reference,
-      timeline: d.timeline, budget: d.budget, name: get("name"), email: get("email"), company: get("company"), phone: get("phone"), notes: get("notes"), website: get("website"),
+      timeline: d.timeline, budget: d.budget, name: get("name"), email: get("email"), company: get("company"), phone: get("phone"), notes: get("notes"), trap: get("trap"),
     });
     setBusy(false);
     if (!res.ok) { setError(res.error); setFields(res.fields ?? {}); return; }

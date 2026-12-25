@@ -55,7 +55,7 @@ function AccessForm({ topic, title, kicker = "Demo access", done: doneText = "We
     const d = new FormData(e.currentTarget);
     const get = (k: string) => String(d.get(k) ?? "");
     setBusy(true); setError(""); setFields({});
-    const res = await sendLead({ leadType: "access", topic, name: get("name"), email: get("email"), company: get("company"), website: get("website") });
+    const res = await sendLead({ leadType: "access", topic, name: get("name"), email: get("email"), company: get("company"), trap: get("trap") });
     setBusy(false);
     if (res.ok) { setDone(true); toast("Request sent."); } else { setError(res.error); setFields(res.fields ?? {}); }
   }
