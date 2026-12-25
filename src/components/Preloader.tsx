@@ -2,13 +2,12 @@ import PreloaderMark from "./PreloaderMark";
 
 export { PRELOAD_S, preloadElapsed } from "./preload";
 
-const WORDS = ["Design", "Build", "Connect", "Secure"];
 const NAME = "SUBUPEE";
 
 /**
- * First-load intro, about 6 seconds, driven by CSS alone so it runs before hydration:
- * dotted grid and glow fade in, a dotted S swarms together and gusts stream through it,
- * a counter runs 00 → 100 next to a progress line, four service words cycle, the
+ * First-load intro, about 2 seconds, driven by CSS alone so it runs before hydration:
+ * dotted grid and glow fade in, a dotted S swarms together and a gust streams through it,
+ * a counter runs 00 → 100 next to a progress line, the
  * wordmark builds letter by letter, then a black and a blue curtain lift away in turn.
  */
 export default function Preloader() {
@@ -25,9 +24,6 @@ export default function Preloader() {
             <PreloaderMark />
           </div>
           <div className="pl-stage">
-            <div className="pl-words">
-              {WORDS.map((w, i) => <span key={w} style={{ "--i": i } as React.CSSProperties}>{w}</span>)}
-            </div>
             <div className="pl-name">
               {NAME.split("").map((c, i) => <span key={i} style={{ "--i": i } as React.CSSProperties}>{c}</span>)}
             </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { closing, footerCols, nav, services, site } from "@/content";
+import { closing, company, config, footerProjects, nav, profiles, services, site, whatsappUrl } from "@/data/siteData";
+import BlueprintLink from "./BlueprintLink";
 import DotField from "./DotField";
 import { Arrow, CtaButton, Mark } from "./ui";
 
@@ -7,14 +8,13 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Closing call to action, site links and the dotted wordmark, shared by every page. */
 export default function Footer() {
-  const projectsCol = footerCols.find((c) => c.title === "Projects");
   return (
     <footer className="footer">
       <div className="wrap">
         <div className="closing">
           <h2 className="closing-title" data-split>{closing.lead}<br /><span className="dim">{closing.rest}</span></h2>
           <div className="hero-ctas" data-reveal>
-            <CtaButton href="/#contact" tone="blue" sub="Free intro call · No obligation">Start a project</CtaButton>
+            <CtaButton href="/#onboard" tone="blue">Start a project</CtaButton>
             <CtaButton href="/#pricing" tone="white">See pricing</CtaButton>
           </div>
         </div>
@@ -24,8 +24,9 @@ export default function Footer() {
               <span className="tile"><Mark /></span>
               <span className="brand-name">{site.name.toUpperCase()}</span>
             </Link>
-            <p className="dim">Design, development, APIs and payments. A tech agency that builds products to last.</p>
-            <p className="status"><i className="live" />{site.status[0]}</p>
+            <p className="dim">{site.tagline}, run by five engineers.</p>
+            <p className="footer-contact"><a href={`mailto:${config.email}`}>{config.email}</a>{whatsappUrl && <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">WhatsApp</a>}</p>
+            <BlueprintLink />
           </div>
           <div className="footer-col">
             <p className="kicker">Explore</p>
@@ -35,13 +36,18 @@ export default function Footer() {
             <p className="kicker">Services</p>
             <ul>{services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`}>{s.name}</Link></li>)}</ul>
           </div>
-          {projectsCol && (
-            <div className="footer-col">
-              <p className="kicker">Projects</p>
-              <ul>{projectsCol.links.map((l) => <li key={l}><Link href="/#work">{l}</Link></li>)}</ul>
-            </div>
-          )}
+          <div className="footer-col">
+            <p className="kicker">Projects</p>
+            <ul>{footerProjects.map((l) => <li key={l}><Link href="/#work">{l}</Link></li>)}</ul>
+          </div>
         </div>
+        <dl className="entity">
+          <div><dt>Company</dt><dd>{site.legalName}</dd></div>
+          <div><dt>Office</dt><dd>{company.area}, {company.city}, {company.region}, {company.country}</dd></div>
+          <div><dt>{company.registration.label}</dt><dd>{company.registration.value || "Available on request"}</dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${config.email}`}>{config.email}</a></dd></div>
+          {profiles.length > 0 && <div><dt>Profiles</dt><dd className="entity-links">{profiles.map((p) => <a key={p.label} href={p.url} target="_blank" rel="noopener noreferrer">{p.label}</a>)}</dd></div>}
+        </dl>
         <div className="footer-end">
           <span>© 2026 {site.legalName}. All rights reserved.</span>
           <a href="#top" className="to-top">Back to top <Arrow up /></a>

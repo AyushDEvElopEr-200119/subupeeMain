@@ -6,7 +6,7 @@ import FaqGroups from "@/components/FaqGroups";
 import Motion from "@/components/Motion";
 import Seam from "@/components/Seam";
 import { Arrow, CtaButton, ServiceArt } from "@/components/ui";
-import { projects, services } from "@/content";
+import { projects, services } from "@/data/siteData";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,7 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = services.find((x) => x.slug === slug);
-  return s ? { title: s.name, description: s.intro } : {};
+  return s ? { title: s.name, description: s.intro, alternates: { canonical: `/services/${slug}` } } : {};
 }
 
 export default async function ServicePage({ params }: Props) {
@@ -49,7 +49,7 @@ export default async function ServicePage({ params }: Props) {
             <h1 className="page-title" data-split>{s.title} <span className="dim">{s.sub}</span></h1>
             <p className="page-lead dim" data-reveal>{s.intro}</p>
             <div className="hero-ctas" data-reveal>
-              <CtaButton href="/#contact" tone="blue" sub="Free intro call · No obligation">Start a project</CtaButton>
+              <CtaButton href="/#onboard" tone="blue" sub="Free intro call · No obligation">Start a project</CtaButton>
               <CtaButton href="/#pricing" tone="white">See pricing</CtaButton>
             </div>
           </div>

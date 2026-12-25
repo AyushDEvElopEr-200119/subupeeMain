@@ -21,7 +21,7 @@ export function Arrow({ up, left }: { up?: boolean; left?: boolean }) {
   );
 }
 
-function CtaCopy({ children, sub }: { children: string; sub?: string }) {
+export function CtaCopy({ children, sub }: { children: string; sub?: string }) {
   return (
     <span className="cta-copy">
       <span className="cta-label">{children}</span>

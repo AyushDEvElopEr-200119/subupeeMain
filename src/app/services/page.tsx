@@ -5,11 +5,12 @@ import ProcessRail from "@/components/ProcessRail";
 import Seam from "@/components/Seam";
 import VelocityBand from "@/components/VelocityBand";
 import { Arrow, CtaButton, ServiceArt } from "@/components/ui";
-import { services, stack, steps } from "@/content";
+import { services, stack, steps } from "@/data/siteData";
 
 export const metadata: Metadata = {
   title: "Services",
   description: "Full-stack development, UI/UX design, API integrations and payment solutions from one team at Subupee Infotech.",
+  alternates: { canonical: "/services" },
 };
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -27,7 +28,7 @@ export default function ServicesPage() {
         <div className="page-hero-foot">
           <p className="page-lead dim" data-reveal>Design, code, integrations and payments under one roof, so nothing gets lost between agencies. Pick one service, or let us handle the whole product.</p>
           <div className="hero-ctas" data-reveal>
-            <CtaButton href="/#contact" tone="blue" sub="Free intro call · No obligation">Start a project</CtaButton>
+            <CtaButton href="/#onboard" tone="blue" sub="Free intro call · No obligation">Start a project</CtaButton>
             <CtaButton href="/#pricing" tone="white">See pricing</CtaButton>
           </div>
         </div>

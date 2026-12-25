@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Subupee Infotech website
 
-## Getting Started
-
-First, run the development server:
+Next.js (App Router), React and TypeScript, with GSAP and Lenis for motion.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill it in
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # production
+npm run generate:pdf         # rebuild the blueprint PDF in public/
+npm run generate:nda         # rebuild the mutual NDA in public/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where things live
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Path | What it is |
+|---|---|
+| `src/data/siteData.ts` | Contact and company details, links, prices in five currencies, time zones, QR links, templates, case studies, team, FAQ |
+| `src/data/previews.ts` | Sample figures inside the interactive previews |
+| `src/components/sections/` | One file per home page section |
+| `src/app/api/leads/route.ts` | Receives every form: validation, honeypot, rate limit |
+| `src/lib/deliverLead.ts` | Sends leads by email (Resend) and/or to a webhook |
+| `scripts/` | Writes the blueprint and NDA PDFs. Stops with an error if any text would overflow |
+| `src/app/subupee-capability-summary.pdf/` | The PDF, generated from `siteData.ts` at build time |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Before launch
 
-## Learn More
+1. Set `RESEND_API_KEY` + `LEADS_FROM_EMAIL`, or `LEADS_WEBHOOK_URL`. Without one, production answers forms with an error. In development, leads are printed to the terminal.
+2. Set `NEXT_PUBLIC_CALENDLY_URL`. Until then visitors propose a time, which arrives as a lead.
+3. In `siteData.ts`, add team names and profile links, demo URLs and case study screenshots.
+4. Set `NEXT_PUBLIC_WHATSAPP_NUMBER`. The floating button stays hidden without it.
+5. In `siteData.ts`, fill in `company.registration` (GSTIN), `config.profiles` (LinkedIn, GitHub, X, Clutch) and `phoneTest` (APK and TestFlight links). Until then the QR codes open the web preview.
+6. Have a lawyer review the NDA wording in `scripts/generate-nda-pdf.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+Prices per currency are fixed amounts in `siteData.ts`, not live conversions. Run `npm run generate:pdf` after changing USD prices or contact details.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Every form posts JSON with a `leadType`: `project`, `booking`, `access` or `blueprint_download`. If delivery fails, a blueprint visitor still gets the PDF; the failure is in the server log.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The rate limit is kept in memory per server instance. On a host that runs many instances, back it with a shared store.

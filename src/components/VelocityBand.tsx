@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { band } from "@/content";
+import { band } from "@/data/siteData";
 
 /**
  * Two rows of giant words drifting in opposite directions. Scrolling speeds them up,

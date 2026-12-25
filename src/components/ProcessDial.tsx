@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { steps } from "@/content";
+import { steps } from "@/data/siteData";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const ANGLE = 22; // degrees between numbers on the dial

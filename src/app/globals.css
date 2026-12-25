@@ -5,12 +5,12 @@
   --card: #fff;
   --accent: #0022ff;
   --accent-deep: #0019c2;
-  --accent-soft: #5a6eff;
+  --accent-soft: #7f8fff;
   --graphite: #6a6a6a;
   --graphite-panel: #3f3f3f;
   --live: #4ade80;
   --error: #e91923;
-  --dim: rgb(17 17 17 / 0.45);
+  --dim: rgb(17 17 17 / 0.64);
   --line: rgb(17 17 17 / 0.1);
   --r: 24px;
   --space: clamp(100px, 10vw, 170px);
@@ -34,7 +34,7 @@ ul, ol { list-style: none; }
 img, video { object-fit: cover; }
 h1, h2, h3 { font: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.dark { background: var(--void); color: #fff; --dim: rgb(255 255 255 / 0.48); --line: rgb(255 255 255 / 0.12); --card: #1c1c1c; }
+.dark { background: var(--void); color: #fff; --dim: rgb(255 255 255 / 0.66); --line: rgb(255 255 255 / 0.12); --card: #1c1c1c; }
 .dim { color: var(--dim); }
 .wrap { width: min(calc(100% - 56px), 1440px); margin-inline: auto; }
 .section { margin-top: var(--space); scroll-margin-top: 100px; }
@@ -146,7 +146,7 @@ h1, h2, h3 { font: inherit; }
 .menu-btn.is-open .burger i:last-child { top: 4.5px; transform: rotate(-45deg); }
 .menu-shade { position: fixed; inset: 0; z-index: 45; background: rgb(17 17 17 / 0); visibility: hidden; transition: background 0.4s var(--ease-out), backdrop-filter 0.4s var(--ease-out), visibility 0.4s; }
 .menu-shade.is-open { background: rgb(17 17 17 / 0.22); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); visibility: visible; }
-.menu { position: fixed; top: 76px; right: 28px; z-index: 49; width: min(380px, calc(100vw - 32px)); padding: 14px; border-radius: 24px; background: #1b1b1b; color: #fff; --dim: rgb(255 255 255 / 0.48); transform-origin: 100% 0; transform: translateY(-0.75rem) scale(0.96); opacity: 0; visibility: hidden; transition: transform 0.5s var(--ease-swift), opacity 0.5s var(--ease-swift), visibility 0.5s; }
+.menu { position: fixed; top: 76px; right: 28px; z-index: 49; width: min(380px, calc(100vw - 32px)); padding: 14px; border-radius: 24px; background: #1b1b1b; color: #fff; --dim: rgb(255 255 255 / 0.66); transform-origin: 100% 0; transform: translateY(-0.75rem) scale(0.96); opacity: 0; visibility: hidden; transition: transform 0.5s var(--ease-swift), opacity 0.5s var(--ease-swift), visibility 0.5s; }
 .menu.is-open { transform: none; opacity: 1; visibility: visible; }
 .menu ul { position: relative; }
 .menu li { position: relative; z-index: 1; opacity: 0; }

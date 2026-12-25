@@ -2,20 +2,23 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { projects } from "@/content";
-import { Arrow, CtaButton } from "./ui";
+import { projects } from "@/data/siteData";
+import CtaAction from "../CtaAction";
+import { Arrow } from "../ui";
+import SelectedWorkModal from "./SelectedWorkModal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Selected work as a big list of project names. With a mouse, hovering a row shows
  * its photo floating beside the cursor; the photo leans with the pointer's speed.
- * Rows slide in one after another as the list scrolls into view.
+ * Selecting a row opens its case study. Rows slide in one after another as the list scrolls into view.
  */
-export default function WorkList() {
+export default function SelectedWork() {
   const list = useRef<HTMLUListElement>(null);
   const preview = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(-1);
+  const [open, setOpen] = useState(-1);
 
   // Reveal rows as they enter the viewport.
   useEffect(() => {
@@ -59,16 +62,16 @@ export default function WorkList() {
       <div className="wl-head">
         <div>
           <p className="kicker">Selected work</p>
-          <h2 className="title" data-split>Real products. <span className="dim">Real clients.</span></h2>
+          <h2 className="title" data-split>Ten products. <span className="dim">Open any of them.</span></h2>
         </div>
-        <p className="head-text dim" data-reveal>{projects.length} products designed and built by our team, from booking platforms to company websites.</p>
+        <p className="head-text dim" data-reveal>Booking platforms, travel systems, dashboards and commerce. Each case study covers the problem, the build and what shipped.</p>
       </div>
 
       <ul ref={list} className={`wl-list ${active >= 0 ? "has-active" : ""}`} onPointerLeave={() => setActive(-1)}>
         {projects.map((p, i) => (
           <li key={p.name} className={`wl-row ${active === i ? "is-active" : ""}`} style={{ "--i": i } as React.CSSProperties} onPointerEnter={() => setActive(i)}>
             <span className="wl-num">{pad(i + 1)}</span>
-            <h3 className="wl-name"><span>{p.name}</span></h3>
+            <h3 className="wl-name"><button type="button" className="wl-open" aria-haspopup="dialog" onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) setActive(i); }} onBlur={() => setActive(-1)} onClick={() => setOpen(i)}><span>{p.name}</span><span className="sr"> case study</span></button></h3>
             <span className="wl-kind">{p.kind}</span>
             <span className="wl-thumb"><Image src={p.image} alt="" fill sizes="96px" /></span>
             <span className="wl-arrow" aria-hidden="true"><Arrow /></span>
@@ -78,7 +81,7 @@ export default function WorkList() {
 
       <div className="wl-foot" data-reveal>
         <p className="dim">Have something similar in mind?</p>
-        <CtaButton href="#contact" tone="blue">Start a similar project</CtaButton>
+        <CtaAction action={{ type: "prefill", prefill: { path: "custom" } }}>Start a project</CtaAction>
       </div>
 
       <div ref={preview} className={`wl-preview ${active >= 0 ? "is-on" : ""}`} aria-hidden="true">
@@ -91,6 +94,7 @@ export default function WorkList() {
           <span className="wl-preview-label">{active >= 0 ? projects[active].kind : ""}</span>
         </div>
       </div>
+      <SelectedWorkModal project={projects[open] ?? null} onClose={() => setOpen(-1)} />
     </section>
   );
 }

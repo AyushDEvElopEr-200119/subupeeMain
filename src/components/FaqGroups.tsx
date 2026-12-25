@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { faqGroups } from "@/content";
+import { faqGroups } from "@/data/siteData";
 
 type Group = { group: string; items: { q: string; a: string }[] };
 

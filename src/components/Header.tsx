@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav, site } from "@/content";
+import { config, nav, site } from "@/data/siteData";
+import { runAction } from "@/lib/actions";
 import { Mark } from "./ui";
 
+/** Wide screens show the links inline; below 1140px they move into the menu. */
 export default function Header() {
   const [open, setOpen] = useState(false);
   const list = useRef<HTMLUListElement>(null);
@@ -28,6 +30,7 @@ export default function Header() {
     const r = el.getBoundingClientRect();
     setHl({ y: r.top - top, h: r.height, on: true });
   };
+  const book = () => { setOpen(false); runAction({ type: "booking" }); };
 
   return (
     <>
@@ -36,24 +39,25 @@ export default function Header() {
           <span className="tile"><Mark /></span>
           <span className="brand-name">{site.name.toUpperCase()}</span>
         </Link>
+        <nav className="bar nav-inline" aria-label="Main">
+          {nav.map((l) => <Link key={l.href} href={l.href} className="control">{l.label}</Link>)}
+        </nav>
         <div className="bar actions">
-          <Link href="/#contact" className="control control-cta" aria-label="Contact">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14v10H3zM3 5l7 6 7-6" fill="none" stroke="currentColor" strokeWidth="1.5" /></svg>
-            <span className="control-label">Contact</span>
-          </Link>
-          <button className={`control menu-btn ${open ? "is-open" : ""}`} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
+          <Link href="/#ecommerce-suite" className="control nav-demos">Live Demos</Link>
+          <button type="button" className="control control-book" onClick={book}>Book Demo</button>
+          <button type="button" className={`control menu-btn ${open ? "is-open" : ""}`} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>
             <span className="burger" aria-hidden="true"><i /><i /></span>
-            <span>{open ? "Close" : "Menu"}</span>
+            <span className="menu-word">{open ? "Close" : "Menu"}</span>
           </button>
         </div>
       </header>
       <div className={`menu-shade ${open ? "is-open" : ""}`} onClick={() => setOpen(false)} />
-      <nav id="site-menu" className={`menu ${open ? "is-open" : ""}`} aria-label="Main" inert={!open}>
+      <nav id="site-menu" className={`menu ${open ? "is-open" : ""}`} aria-label="Menu" inert={!open}>
+        <span className={`menu-hl ${hl.on ? "is-on" : ""}`} style={{ transform: `translateY(${hl.y}px)`, height: hl.h }} aria-hidden="true" />
         <ul ref={list} onPointerLeave={() => setHl((s) => ({ ...s, on: false }))}>
-          <span className={`menu-hl ${hl.on ? "is-on" : ""}`} style={{ transform: `translateY(${hl.y}px)`, height: hl.h }} aria-hidden="true" />
-          {nav.map((l, i) => (
+          {[...nav, { label: "Start Project", href: "/#onboard" }].map((l, i) => (
             <li key={l.href} style={{ animationDelay: `${0.06 + i * 0.04}s` }}>
-              <Link href={l.href} aria-current={path === l.href ? "page" : undefined} onClick={() => setOpen(false)} onPointerEnter={(e) => point(e.currentTarget)} onFocus={(e) => point(e.currentTarget)}>
+              <Link href={l.href} onClick={() => setOpen(false)} onPointerEnter={(e) => point(e.currentTarget)} onFocus={(e) => point(e.currentTarget)}>
                 <span className="menu-index">{String(i + 1).padStart(2, "0")}</span>
                 <span>{l.label}</span>
               </Link>
@@ -62,7 +66,7 @@ export default function Header() {
         </ul>
         <div className="menu-foot">
           <span className="dim">Say hello</span>
-          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <a href={`mailto:${config.email}`}>{config.email}</a>
         </div>
       </nav>
     </>

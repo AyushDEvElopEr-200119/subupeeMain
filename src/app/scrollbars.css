@@ -1,0 +1,30 @@
+/* ---------- Page scrollbar (ScrollBar.tsx) ---------- */
+.sb { display: none; }
+/* Only where a script can draw ours and a mouse can use it; otherwise the native bar stays. */
+@media (hover: hover) and (pointer: fine) and (scripting: enabled) {
+  html { scrollbar-width: none; } html::-webkit-scrollbar { display: none; }
+  .sb { position: fixed; inset: 6px 0 6px auto; z-index: 70; display: block; width: 16px; touch-action: none; user-select: none; }
+  .sb::before { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, #8a8a8a 1.2px, transparent 1.6px) 50% 0 / 8px 8px repeat-y; opacity: 0; transition: opacity 0.35s; }
+  .sb span { position: absolute; top: 0; right: 0; display: block; width: 16px; will-change: transform; }
+  .sb span::after { content: ""; position: absolute; inset: 0 5px; border-radius: 100px; background: var(--accent); box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.75); transition: inset 0.35s var(--ease-out); }
+  .sb:is(:hover, .is-moving, .is-drag)::before { opacity: 1; }
+  .sb:is(:hover, .is-drag) span::after { inset: 0 3px; }
+  .sb span { cursor: grab; } .sb.is-drag, .sb.is-drag span { cursor: grabbing; }
+  .sb.is-off { display: none; }
+  html:has(dialog[open]) .sb { visibility: hidden; }
+}
+
+/* ---------- Every other scroll area: no arrows, no track, a blue pill ---------- */
+::-webkit-scrollbar { width: 12px; height: 12px; background: transparent; }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+::-webkit-scrollbar-track { margin: 14px; }
+::-webkit-scrollbar-thumb { min-width: 44px; min-height: 44px; border: 3px solid transparent; border-radius: 100px; background: var(--accent) content-box; }
+::-webkit-scrollbar-thumb:is(:hover, :active) { border-width: 2px; }
+.dark ::-webkit-scrollbar-thumb { background-color: var(--accent-soft); }
+.dark .phone ::-webkit-scrollbar-thumb { background-color: var(--accent); }
+/* Firefox has no such pseudo-elements. (Setting these in Chrome would switch the ones above off.) */
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--accent) transparent; } .dark * { scrollbar-color: var(--accent-soft) transparent; }
+  @media (hover: hover) and (pointer: fine) and (scripting: enabled) { html { scrollbar-width: none; } }
+}

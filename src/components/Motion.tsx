@@ -6,6 +6,8 @@ import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
+import { scroller } from "@/lib/scroller";
+import { SCROLL_EVENT } from "@/lib/actions";
 import { PRELOAD_S, preloadElapsed } from "./preload";
 import { useEffect } from "react";
 
@@ -17,7 +19,6 @@ CustomEase.create("site-out", "0.22,1,0.36,1");
  * Page-wide motion, driven by data attributes so sections stay server-rendered:
  * data-split    lines rise out of a mask         data-reveal  fade and rise
  * data-letters  characters rise one by one       data-drift   letters drift apart on scroll
- * data-words    words light up as you scroll past
  * The `.is-in` class (cards, kickers, plans) is added by an observer, so it also works with reduced motion.
  */
 export default function Motion() {
@@ -38,14 +39,18 @@ export default function Motion() {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
       const lenis = new Lenis({ anchors: true, lerp: 0.085, wheelMultiplier: 0.9 });
+      scroller.lenis = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (t: number) => lenis.raf(t * 1000);
       gsap.ticker.add(tick);
       gsap.ticker.lagSmoothing(0);
+      // Buttons that jump to a section (see scrollToId) glide there too.
+      const jump = (e: Event) => { const el = document.getElementById((e as CustomEvent<string>).detail); if (el) { e.preventDefault(); lenis.scrollTo(el); } };
+      window.addEventListener(SCROLL_EVENT, jump);
 
       const all = (s: string) => gsap.utils.toArray<HTMLElement>(s);
       // Hero content waits for the preloader to lift; scrolling stays locked until then.
-      const wait = Math.max(0, PRELOAD_S - 0.75 - preloadElapsed());
+      const wait = Math.max(0, PRELOAD_S - 0.3 - preloadElapsed());
       if (wait > 0) { lenis.stop(); gsap.delayedCall(wait, () => lenis.start()); }
       const intro = (el: HTMLElement) => (el.closest(".hero, .page-hero") ? wait : 0);
       const at = (el: HTMLElement) => (el.closest(".hero, .page-hero") ? undefined : { trigger: el, start: "top 88%", once: true });
@@ -60,10 +65,6 @@ export default function Motion() {
         gsap.from(el, { autoAlpha: 0, y: 16, duration: 0.9, ease: "site-out", delay: intro(el) + (el.closest(".hero, .page-hero") ? 0.25 : 0), scrollTrigger: at(el) }),
       );
 
-      // Cards rise in, a beat apart, as the grid scrolls in.
-      all(".approach-grid").forEach((grid) =>
-        gsap.from(grid.children, { autoAlpha: 0, y: 24, duration: 0.9, ease: "site-out", stagger: 0.08, scrollTrigger: { trigger: grid, start: "top 85%", once: true } }),
-      );
       all("[data-grid]").forEach((grid) =>
         gsap.from(grid.children, { autoAlpha: 0, y: 30, duration: 0.9, ease: "site-out", stagger: 0.06, scrollTrigger: { trigger: grid, start: "top 88%", once: true } }),
       );
@@ -92,23 +93,10 @@ export default function Motion() {
         }),
       );
 
-      // Statement: each word lights up as the reading line passes it.
-      all("[data-words]").forEach((el) =>
-        SplitText.create(el, {
-          type: "words", wordsClass: "w", autoSplit: true,
-          onSplit: (s) => ScrollTrigger.create({
-            trigger: el, start: "top 80%", end: "bottom 45%",
-            onUpdate: (st) => {
-              const lit = Math.round(st.progress * s.words.length);
-              s.words.forEach((w, i) => w.classList.toggle("is-lit", i < lit));
-            },
-          }),
-        }),
-      );
-
       if (document.querySelector(".hero")) gsap.to(".halftone", { yPercent: -10, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-      // The hero copy sinks and fades a little as the page scrolls away from it.
-      if (document.querySelector(".hero")) gsap.to(".hero-inner", { yPercent: 18, autoAlpha: 0.2, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
+      // The hero copy sinks and fades a little as the page scrolls away from it. Not on small
+      // screens, where the hero is taller than the window and is still being read.
+      if (innerWidth > 1000 && document.querySelector(".hero")) gsap.to(".hero-inner", { yPercent: 18, autoAlpha: 0.2, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
       // Thin progress bar along the top of the window.
       gsap.to(".progress span", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.4 } });
@@ -136,35 +124,13 @@ export default function Motion() {
         });
       });
 
-      // Stacking cards: each card shrinks back and dims as the next one slides over it.
-      all("[data-stack]").forEach((list) => {
-        const cards = gsap.utils.toArray<HTMLElement>(list.children);
-        const last = cards[cards.length - 1];
-        cards.slice(0, -1).forEach((card, i) => {
-          const depth = cards.length - 1 - i;
-          gsap.timeline({ scrollTrigger: { trigger: cards[i + 1], start: "top bottom", endTrigger: last, end: "top 30%", scrub: true } })
-            .to(card.querySelector(".stack-inner"), { scale: 1 - depth * 0.035, rotateX: 4, ease: "none" }, 0)
-            .to(card.querySelector(".stack-shade"), { opacity: Math.min(0.55, depth * 0.14), ease: "none" }, 0);
-        });
-      });
-
-      // Zoom reveal: a small rounded window grows to fill the screen while the photo settles.
-      all("[data-zoom]").forEach((sec) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top top", end: "bottom bottom", scrub: 0.6 } });
-        tl.fromTo(sec.querySelector(".zoom-media"), { clipPath: "inset(30% 34% 30% 34% round 28px)" }, { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", duration: 1 }, 0)
-          .fromTo(sec.querySelector(".zoom-img"), { scale: 1.45 }, { scale: 1, ease: "none", duration: 1 }, 0)
-          .fromTo(sec.querySelector(".zoom-shade"), { opacity: 0 }, { opacity: 1, ease: "none", duration: 0.6 }, 0.3)
-          .fromTo(sec.querySelectorAll(".zoom-title span"), { xPercent: (i: number) => (i ? 40 : -40), autoAlpha: 0 }, { xPercent: 0, autoAlpha: 1, ease: "power2.out", duration: 0.55 }, 0.45)
-          .fromTo(sec.querySelectorAll(".zoom-copy p, .zoom-copy .cta"), { y: 30, autoAlpha: 0 }, { y: 0, autoAlpha: 1, stagger: 0.08, ease: "power2.out", duration: 0.4 }, 0.7);
-      });
-
       // Pinned sections and accordions change the page height, so trigger positions need refreshing.
       let timer = 0;
       const ro = new ResizeObserver(() => { clearTimeout(timer); timer = window.setTimeout(() => ScrollTrigger.refresh(), 200); });
       ro.observe(document.body);
 
       return () => {
-        clearTimeout(timer); ro.disconnect(); gsap.ticker.remove(tick); lenis.destroy();
+        clearTimeout(timer); ro.disconnect(); window.removeEventListener(SCROLL_EVENT, jump); gsap.ticker.remove(tick); scroller.lenis = null; lenis.destroy();
         // Put back any label that was mid-scramble.
         all(".kicker[data-text]").forEach((k) => { k.textContent = k.dataset.text!; });
       };
@@ -217,11 +183,6 @@ export default function Motion() {
         });
       }
       return () => offs.forEach((off) => off());
-    });
-
-    // Without motion, the statement simply shows fully lit.
-    mm.add("(prefers-reduced-motion: reduce)", () => {
-      document.querySelectorAll("[data-words]").forEach((el) => el.classList.add("is-static"));
     });
   });
   return null;

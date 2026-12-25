@@ -1,5 +1,5 @@
 /** Seconds from page load until the preloader has fully lifted. Keep in step with the timings in preloader.css. */
-export const PRELOAD_S = 6.2;
+export const PRELOAD_S = 2.23;
 
 /**
  * Seconds the preloader has been playing, read from its own CSS animation clock, which starts
